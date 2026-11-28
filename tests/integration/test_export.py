@@ -342,7 +342,7 @@ def test_export_uses_fof_when_neural_disabled(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Turning neural vocals off selects the built-in FOF singer.
+    """Turning the experimental setting off selects the FOF singer.
 
     Args:
         service: The composition service.
@@ -350,7 +350,6 @@ def test_export_uses_fof_when_neural_disabled(
         monkeypatch: The pytest monkeypatch fixture.
     """
     work = service.create_work("Demo", "plain", "C")
-    service.set_neural_vocal(work.id, False)
     exporter = ExportService(service, tmp_path / "vendor")
     recorded: list[object] = []
 
@@ -366,6 +365,9 @@ def test_export_uses_fof_when_neural_disabled(
         out_path.write_bytes(b"audio")
         return out_path
 
+    monkeypatch.setattr(
+        "harmoniatextor.render.exporter.neural_vocal_enabled", lambda: False
+    )
     monkeypatch.setattr("harmoniatextor.render.exporter.synthesize_audio", fake_synth)
     result = exporter.export(work.id, work.movements[0].id, tmp_path / "out", "m4a")
     assert result.ok

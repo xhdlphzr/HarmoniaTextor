@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -22,7 +23,7 @@ from app.app import (
     local_time,
 )
 from app.jobs import Job
-from app.routes import _serve_preview, _stream
+from app.routes import _preview_target, _serve_preview, _stream
 from harmoniatextor import __version__
 from harmoniatextor.config import save_config
 from harmoniatextor.domain.models import Syllable, ThemeNote
@@ -33,6 +34,26 @@ _HTTP_OK = 200
 _HTTP_REDIRECT = 302
 _HTTP_BAD_REQUEST = 400
 _HTTP_NOT_FOUND = 404
+
+
+def test_preview_target_separates_neural_setting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Preview caches differ when the experimental setting changes.
+
+    Args:
+        tmp_path: The pytest temporary path fixture.
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+    monkeypatch.setattr("app.routes._preview_dir", lambda: tmp_path)
+    work = SimpleNamespace(updated_at="2026-01-02T03:04:05+00:00")
+    monkeypatch.setattr("app.routes.neural_vocal_enabled", lambda: True)
+    neural = _preview_target(work, "m01", "m4a")
+    monkeypatch.setattr("app.routes.neural_vocal_enabled", lambda: False)
+    fof = _preview_target(work, "m01", "m4a")
+    assert neural != fof
+    assert "-n1-v" in neural.name
+    assert "-n0-v" in fof.name
 
 
 def test_serve_preview_requires_rendered_file(tmp_path: Path) -> None:
@@ -1619,74 +1640,25 @@ class TestLocalTime:
         assert rendered.endswith(":05")
 
 
-class TestNeuralVocalToggle:
-    """Work-level neural vocal API and page switch."""
+def test_settings_has_experimental_neural_toggle(client: FlaskClient) -> None:
+    """The settings dialog carries the experimental neural vocal switch.
 
-    def _vocal_work(self, app: Flask) -> tuple[str, str]:
-        service = get_service(app)
-        work = service.create_work("Vocal", "plain", "C")
-        work.vocal_voices = {"soprano": "en"}
-        service.store.save_work(work)
-        return work.id, work.movements[0].id
+    Args:
+        client: The Flask test client.
+    """
+    page = client.get("/").get_data(as_text=True)
+    assert 'id="cfg-neural-vocal"' in page
+    assert "Neural vocals (experimental)" in page
+    assert "turn off" in page
 
-    def test_context_includes_setting(self, app: Flask, client: FlaskClient) -> None:
-        """The context endpoint exposes the switch state and support."""
-        work_id, _ = self._vocal_work(app)
-        data = client.get(f"/api/works/{work_id}/context").get_json()
-        assert data["neural_vocal"] is True
-        assert data["neural_supported"] is True
 
-    def test_work_page_shows_switch(self, app: Flask, client: FlaskClient) -> None:
-        """A supported work renders the switch."""
-        work_id, _ = self._vocal_work(app)
-        page = client.get(f"/works/{work_id}").get_data(as_text=True)
-        assert 'id="neural-toggle"' in page
-        assert "Neural vocals" in page
+def test_neural_vocal_config_round_trip(client: FlaskClient) -> None:
+    """The settings API persists the global neural vocal switch.
 
-    def test_unsupported_work_hides_switch(
-        self, app: Flask, client: FlaskClient
-    ) -> None:
-        """An instrumental work does not render the switch."""
-        work_id, _ = make_work(app)
-        page = client.get(f"/works/{work_id}").get_data(as_text=True)
-        assert 'id="neural-toggle"' not in page
-
-    def test_toggle_round_trip(self, app: Flask, client: FlaskClient) -> None:
-        """The API persists the setting and invalidates the preview revision."""
-        work_id, _ = self._vocal_work(app)
-        before = get_service(app).get_work(work_id).updated_at
-        response = client.post(
-            f"/api/works/{work_id}/neural-vocal", json={"enabled": False}
-        )
-        data = response.get_json()
-        assert response.status_code == 200
-        assert data["neural_vocal"] is False
-        assert data["updated_at"] != before
-        assert get_service(app).neural_vocal(work_id) is False
-        context = client.get(f"/api/works/{work_id}/context").get_json()
-        assert context["neural_vocal"] is False
-
-    def test_toggle_validation(self, app: Flask, client: FlaskClient) -> None:
-        """Unknown works, unsupported works and bad payloads are rejected."""
-        assert (
-            client.post(
-                "/api/works/nope/neural-vocal", json={"enabled": False}
-            ).status_code
-            == 404
-        )
-        instrumental_id, _ = make_work(app)
-        assert (
-            client.post(
-                f"/api/works/{instrumental_id}/neural-vocal",
-                json={"enabled": False},
-            ).status_code
-            == 400
-        )
-        work_id, _ = self._vocal_work(app)
-        assert (
-            client.post(
-                f"/api/works/{work_id}/neural-vocal", json={"enabled": "no"}
-            ).status_code
-            == 400
-        )
-        assert client.post(f"/api/works/{work_id}/neural-vocal").status_code == 400
+    Args:
+        client: The Flask test client.
+    """
+    save_config({"neural_vocal": False})
+    assert client.get("/api/config").get_json()["neural_vocal"] is False
+    save_config({"neural_vocal": True})
+    assert client.get("/api/config").get_json()["neural_vocal"] is True

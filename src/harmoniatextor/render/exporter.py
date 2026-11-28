@@ -13,6 +13,7 @@ from pathlib import Path
 from music21 import metadata as m21metadata
 from music21 import stream
 
+from harmoniatextor.config import neural_vocal_enabled
 from harmoniatextor.render.audio import FeatureUnavailableError, synthesize_audio
 from harmoniatextor.render.expression import realize_expressions
 from harmoniatextor.render.features import FeatureDetector, Features
@@ -106,16 +107,13 @@ class ExportService:
         """
         return FeatureDetector(self.vendor_root).detect()
 
-    def _vocal_backend(self, work_id: str) -> VocalBackend:
-        """Choose the singing backend for a work.
-
-        Args:
-            work_id: Work identifier.
+    def _vocal_backend(self) -> VocalBackend:
+        """Choose the singing backend from the experimental setting.
 
         Returns:
-            DiffSinger when the work has neural vocals enabled, otherwise FOF.
+            DiffSinger when neural vocals are enabled, otherwise FOF.
         """
-        if self.service.neural_vocal(work_id):
+        if neural_vocal_enabled():
             return AutoVocalBackend()
         return FOFSinger()
 
@@ -215,7 +213,7 @@ class ExportService:
                 fmt,
                 player_counts=self.service.part_counts(work_id),
                 vocal_voices=self.service.vocal_voices(work_id),
-                vocal_backend=self._vocal_backend(work_id),
+                vocal_backend=self._vocal_backend(),
             )
         except FeatureUnavailableError as exc:
             return ExportResult(ok=False, error=str(exc))

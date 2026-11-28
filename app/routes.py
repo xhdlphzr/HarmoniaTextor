@@ -34,7 +34,12 @@ from harmoniatextor.agent.loop import AgentLoop
 from harmoniatextor.agent.movements import MovementComposer
 from harmoniatextor.agent.reviewer import ReviewerAI
 from harmoniatextor.checker.rules import BUILTIN_RULES
-from harmoniatextor.config import context_window_tokens, current_config, save_config
+from harmoniatextor.config import (
+    context_window_tokens,
+    current_config,
+    neural_vocal_enabled,
+    save_config,
+)
 from harmoniatextor.domain.enums import (
     TOOL_KIND_LABELS,
     VOICE_LABELS,
@@ -242,7 +247,6 @@ def _register_pages(app: Flask) -> None:
             status_labels=WORK_STATUS_LABELS,
             voice_labels=VOICE_LABELS,
             tool_labels=TOOL_KIND_LABELS,
-            neural_supported=service.neural_vocal_supported(work_id),
             technique_labels={
                 item.id: f"technique.{item.id}" for item in service.techniques.all()
             },
@@ -779,38 +783,6 @@ def _register_api(app: Flask) -> None:
                 "ok": True,
                 "plan": service.latest_plan(work_id) or "",
                 "prompt": work.prompt,
-                "neural_vocal": service.neural_vocal(work_id),
-                "neural_supported": service.neural_vocal_supported(work_id),
-            }
-        )
-
-    @app.post("/api/works/<work_id>/neural-vocal")
-    def set_neural_vocal(work_id: str) -> Any:
-        """Enable or disable neural vocals for a work.
-
-        Args:
-            work_id: Work identifier.
-
-        Returns:
-            The updated setting, or an error response.
-        """
-        service = get_service(app)
-        work = _load_work(service, work_id)
-        if work is None:
-            return _unknown_work()
-        if not service.neural_vocal_supported(work_id):
-            return jsonify({"ok": False, "error": "no neural vocal language"}), 400
-        payload = _json_payload()
-        enabled = payload.get("enabled") if isinstance(payload, dict) else None
-        if not isinstance(enabled, bool):
-            return jsonify({"ok": False, "error": "invalid neural vocal setting"}), 400
-        updated = service.set_neural_vocal(work_id, enabled)
-        return jsonify(
-            {
-                "ok": True,
-                "neural_vocal": updated.neural_vocal,
-                "neural_supported": True,
-                "updated_at": updated.updated_at,
             }
         )
 
@@ -985,9 +957,9 @@ def _preview_target(work: Any, namespace: str, fmt: str) -> Path:
         "".join(character for character in namespace if character.isalnum()) or "all"
     )
     safe_fmt = "".join(character for character in fmt if character.isalnum()) or "bin"
-    return (
-        _preview_dir()
-        / f"{stamp or 'work'}-{safe_namespace}-{safe_fmt}-v{_AUDIO_RENDER_VERSION}"
+    return _preview_dir() / (
+        f"{stamp or 'work'}-{safe_namespace}-{safe_fmt}-"
+        f"{'n1' if neural_vocal_enabled() else 'n0'}-v{_AUDIO_RENDER_VERSION}"
     )
 
 
@@ -997,7 +969,7 @@ _PREVIEW_MARKER = ".complete"
 
 #: Bump this whenever the audio/vocal rendering pipeline changes, so previews
 #: rendered by an older build are not served from the per-revision cache.
-_AUDIO_RENDER_VERSION = "8"
+_AUDIO_RENDER_VERSION = "9"
 
 
 def _serve_preview(target: Path) -> Response | None:

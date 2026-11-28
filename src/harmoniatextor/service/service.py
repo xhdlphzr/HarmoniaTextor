@@ -1001,52 +1001,6 @@ class CompositionService:
         """
         return dict(self.store.load_work(work_id).vocal_voices)
 
-    def neural_vocal(self, work_id: str) -> bool:
-        """Return whether neural singing synthesis is enabled for a work.
-
-        Args:
-            work_id: Work identifier.
-
-        Returns:
-            ``True`` unless the user disabled neural vocals.
-        """
-        return bool(self.store.load_work(work_id).neural_vocal)
-
-    def neural_vocal_supported(self, work_id: str) -> bool:
-        """Return whether a work contains a neural-synthesis language.
-
-        Args:
-            work_id: Work identifier.
-
-        Returns:
-            ``True`` when at least one sung voice uses Chinese or English.
-        """
-        work = self.store.load_work(work_id)
-        return any(
-            str(language).strip().lower().replace("_", "-").split("-")[0]
-            in {"zh", "cmn", "en"}
-            for language in work.vocal_voices.values()
-        )
-
-    def set_neural_vocal(self, work_id: str, enabled: bool) -> Work:
-        """Enable or disable neural singing synthesis for a work.
-
-        Args:
-            work_id: Work identifier.
-            enabled: Whether neural synthesis should be used.
-
-        Returns:
-            The updated work.
-        """
-        work = self.get_work(work_id)
-        work.neural_vocal = bool(enabled)
-        work.updated_at = _now()
-        self.store.save_work(work)
-        self.store.append_journal(
-            work_id, {"event": "neural_vocal", "enabled": bool(enabled)}
-        )
-        return work
-
     def set_lyrics(
         self,
         work_id: str,
