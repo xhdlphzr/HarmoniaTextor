@@ -1648,8 +1648,9 @@ def test_settings_has_experimental_neural_toggle(client: FlaskClient) -> None:
     """
     page = client.get("/").get_data(as_text=True)
     assert 'id="cfg-neural-vocal"' in page
-    assert "Neural vocals (experimental)" in page
-    assert "turn off" in page
+    assert "Neural vocals (experimental vocal cycle)" in page
+    assert "entire vocal cycle is experimental" in page
+    assert "Vocal cycle (experimental)" in page
 
 
 def test_neural_vocal_config_round_trip(client: FlaskClient) -> None:

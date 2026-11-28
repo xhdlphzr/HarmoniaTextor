@@ -499,6 +499,20 @@ SPDX-License-Identifier: MIT
     let current = null;
     let source = null;
 
+    function updateVocalHint() {
+      const genreNode = byId("genre");
+      const hint = byId("vocal-experimental-hint");
+      if (hint) {
+        hint.classList.toggle("hidden", !genreNode || genreNode.value !== "vocal");
+      }
+    }
+
+    const genreNode = byId("genre");
+    if (genreNode) {
+      genreNode.addEventListener("change", updateVocalHint);
+      updateVocalHint();
+    }
+
     function api(workId, movementId, suffix) {
       return `/api/works/${workId}/movements/${movementId}/${suffix}`;
     }

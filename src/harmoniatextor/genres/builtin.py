@@ -43,10 +43,10 @@ class PlainGenre(Genre):
 
 
 class VocalGenre(Genre):
-    """A single-movement vocal piece; only this genre may add sung parts."""
+    """An experimental single-movement vocal cycle; only it may add sung parts."""
 
     id = "vocal"
-    display_name = "声乐曲"
+    display_name = "声乐套曲（实验功能）"
     movement_specs = (MovementSpec(name="第一乐章 · 咏叹", tempo=72),)
     supports_vocals = True
 
