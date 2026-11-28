@@ -15,8 +15,8 @@
 "config.api_key": "API 密钥"
 "config.model": "模型"
 "config.context_limit": "上下文上限（k token）"
-"config.neural_vocal": "神经人声（实验功能）"
-"config.neural_hint": "实验功能，需要下载神经声库；关闭后使用内置 FOF 歌手。"
+"config.neural_vocal": "神经人声（实验性声乐套曲）"
+"config.neural_hint": "整个声乐套曲都是实验功能，包括记谱、歌词与合成。神经声库可选；关闭后使用内置 FOF 歌手。"
 "common.language": "语言"
 "common.cancel": "取消"
 "common.save": "保存"
@@ -48,6 +48,7 @@
 "stylekit.impressionist": "印象派"
 
 "composer.intro": "描述你想要的古典音乐作品，作曲家智能体会自动完成作曲、符号层校验、乐谱与音频。"
+"composer.vocal_experimental": "整个声乐套曲都是实验功能：记谱、歌词与合成仍可能调整。"
 "composer.prompt_label": "创作提示词"
 "composer.prompt_placeholder": "例如：写一首三声部的赋格，主题活泼，使用密接和应。"
 "composer.genre": "体裁"
@@ -221,7 +222,7 @@
 "genre.sonata": "奏鸣曲"
 "genre.concerto": "协奏曲"
 "genre.symphony": "交响曲"
-"genre.vocal": "声乐曲"
+"genre.vocal": "声乐套曲（实验功能）"
 
 "rule.empty": "空谱"
 "rule.pf5th": "平行五度"

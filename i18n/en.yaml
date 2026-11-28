@@ -15,8 +15,8 @@
 "config.api_key": "API Key"
 "config.model": "Model"
 "config.context_limit": "Context limit (k tokens)"
-"config.neural_vocal": "Neural vocals (experimental)"
-"config.neural_hint": "Experimental. Requires downloaded neural voice models; turn off to use the built-in FOF singer."
+"config.neural_vocal": "Neural vocals (experimental vocal cycle)"
+"config.neural_hint": "The entire vocal cycle is experimental, including scoring, lyrics and synthesis. Neural models are optional; turn this off to use the built-in FOF singer."
 "common.language": "Language"
 "common.cancel": "Cancel"
 "common.save": "Save"
@@ -48,6 +48,7 @@
 "stylekit.impressionist": "Impressionist"
 
 "composer.intro": "Describe the classical piece you want; the composer agent writes, checks, and renders the score and audio automatically."
+"composer.vocal_experimental": "The entire vocal cycle is experimental: scoring, lyrics and synthesis may change."
 "composer.prompt_label": "Composition prompt"
 "composer.prompt_placeholder": "e.g. A lively three-part fugue using stretto."
 "composer.genre": "Genre"
@@ -221,7 +222,7 @@
 "genre.sonata": "Sonata"
 "genre.concerto": "Concerto"
 "genre.symphony": "Symphony"
-"genre.vocal": "Vocal piece"
+"genre.vocal": "Vocal cycle (experimental)"
 
 "rule.empty": "Empty score"
 "rule.pf5th": "Parallel fifths"

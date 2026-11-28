@@ -83,7 +83,7 @@ flowchart TD
 - 会话达到模型上下文窗口的 90% 时自动压缩为结构化摘要并继续，不丢失目标与当前乐谱。
 - 36 个古典音乐创作技法（模仿、倒影、模进、密接和应、回旋曲式……）。
 - 15 条符号层对位检查点，按风格套件选择生效。
-- 可插拔体裁：单曲、奏鸣曲、协奏曲、交响曲与声乐曲（仅声乐曲可加人声）。
+- 可插拔体裁：单曲、奏鸣曲、协奏曲、交响曲与声乐套曲（**实验功能**；仅声乐套曲可加人声）。
 - 可插拔风格套件：内置巴洛克、古典主义、浪漫主义、印象派，并支持自定义规则/技法；创作提示、可用技法与生效规则都随所选风格变化。
 - 乐器化声部：智能体在选主题之外还要选声部槽位与乐器，并可为同种乐器编写多个声部（如 `violin1`、`violin2`）。
 - 人声声部：用 `set_lyrics` 标注原文、语言与 IPA；谱面显示原文与语言。中文/英文作品在可选 DiffSinger ONNX 模型存在时使用 DiffSinger（模型缺失时自动下载），其他语言或性能不足时回退到内置离线 FOF（共振峰波函数）歌手。**神经人声是实验功能**，可在 API 设置对话框中开关；关闭后所有作品都使用 FOF。
@@ -136,7 +136,7 @@ M4A/MP3 导出依赖 [FluidSynth](https://www.fluidsynth.org/)、General MIDI �
 
 ## 人声后端（DiffSinger）
 
-中文与英文的人声声部在有 DiffSinger ONNX 模型、且机器 CPU 核心数不少于 `HARMONIA_DIFFSINGER_MIN_CORES`（默认 4）时使用 DiffSinger。**神经人声是实验功能。** API 设置对话框中有“神经人声（实验功能）”开关；关闭后所有作品的人声都使用内置 FOF 歌手。这里不是“首次启动标记”，而是**每次启动都检查模型文件是否存在，缺哪个就在后台下载哪个**：三个适合个人电脑的模型放在 `~/.harmonia_textor/diffsinger`（合计约 1.47 GB），中文 OpenCpop 模型来自 [DiffSinger-ONNX-Infer](https://github.com/HighCWu/DiffSinger-ONNX-Infer)，英文 [Tiger](https://github.com/spicytigermeat/tiger_diffsinger) 声库，以及**中英双语男声** [Ameko Kero](https://github.com/theaimeltus/DiffSinger-Ameko-Kero-Legacy-Archive-) 声库。中文声部和平均音高约 E4 以下的英文声部使用 Ameko Kero，较高的英文声部使用 Tiger；设置 `HARMONIA_DIFFSINGER_MALE_MAX_MIDI=127` 可让所有英文声部都用男声。下载完成前、其他语言或推理失败时会自动回退到内置离线 FOF 歌手，保证人声声部不会静音。
+中文与英文的人声声部在有 DiffSinger ONNX 模型、且机器 CPU 核心数不少于 `HARMONIA_DIFFSINGER_MIN_CORES`（默认 4）时使用 DiffSinger。**整个声乐套曲都是实验功能**，包括记谱、歌词与合成；神经人声只是其中一个实验部分。API 设置对话框中有“神经人声（实验性声乐套曲）”开关；关闭后所有作品的人声都使用内置 FOF 歌手。这里不是“首次启动标记”，而是**每次启动都检查模型文件是否存在，缺哪个就在后台下载哪个**：三个适合个人电脑的模型放在 `~/.harmonia_textor/diffsinger`（合计约 1.47 GB），中文 OpenCpop 模型来自 [DiffSinger-ONNX-Infer](https://github.com/HighCWu/DiffSinger-ONNX-Infer)，英文 [Tiger](https://github.com/spicytigermeat/tiger_diffsinger) 声库，以及**中英双语男声** [Ameko Kero](https://github.com/theaimeltus/DiffSinger-Ameko-Kero-Legacy-Archive-) 声库。中文声部和平均音高约 E4 以下的英文声部使用 Ameko Kero，较高的英文声部使用 Tiger；设置 `HARMONIA_DIFFSINGER_MALE_MAX_MIDI=127` 可让所有英文声部都用男声。下载完成前、其他语言或推理失败时会自动回退到内置离线 FOF 歌手，保证人声声部不会静音。
 
 - `HARMONIA_DIFFSINGER=off` 完全关闭 DiffSinger，默认 `auto`。
 - `HARMONIA_DIFFSINGER_DIR` 覆盖模型目录；`HARMONIA_DIFFSINGER_MIN_CORES` 调整 CPU 门槛。
