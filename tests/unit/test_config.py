@@ -31,7 +31,22 @@ class TestConfig:
         assert defaults["api_key"] == ""
         assert defaults["context_window"] == _DEFAULT_WINDOW_K
         assert defaults["language"] == "en"
+        assert defaults["neural_vocal"] is True
         assert "temperature" not in defaults
+
+    def test_neural_vocal_values(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Neural vocals accept booleans and common string forms.
+
+        Args:
+            monkeypatch: The pytest monkeypatch fixture.
+        """
+        assert config.neural_vocal_enabled({}) is True
+        assert config.neural_vocal_enabled({"neural_vocal": False}) is False
+        for value in ("0", "false", "off", "no", ""):
+            assert config.neural_vocal_enabled({"neural_vocal": value}) is False
+        assert config.neural_vocal_enabled({"neural_vocal": "yes"}) is True
+        monkeypatch.setattr(config, "current_config", lambda: {"neural_vocal": False})
+        assert config.neural_vocal_enabled() is False
 
     def test_context_window_values(self) -> None:
         """The context window accepts numbers and strings and is clamped."""

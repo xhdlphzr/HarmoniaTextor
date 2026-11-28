@@ -25,13 +25,21 @@ __all__ = [
     "default_config",
     "ensure_config",
     "load_config",
+    "neural_vocal_enabled",
     "save_config",
 ]
 
 CONFIG_DIR_NAME = ".harmonia_textor"
 _CONFIG_FILE_NAME = "config.json"
 
-ALLOWED_KEYS = ("base_url", "api_key", "model", "context_window", "language")
+ALLOWED_KEYS = (
+    "base_url",
+    "api_key",
+    "model",
+    "context_window",
+    "language",
+    "neural_vocal",
+)
 
 _DEFAULT_ENDPOINT: dict[str, Any] = {
     "base_url": "https://api.openai.com/v1",
@@ -39,6 +47,7 @@ _DEFAULT_ENDPOINT: dict[str, Any] = {
     "model": "gpt-4o-mini",
     "context_window": 200,
     "language": "en",
+    "neural_vocal": True,
 }
 
 _TOKENS_PER_K = 1000
@@ -62,6 +71,22 @@ def context_window_tokens(config_values: dict[str, Any] | None = None) -> int:
     except TypeError, ValueError:
         k_tokens = int(_DEFAULT_ENDPOINT["context_window"])
     return max(1, k_tokens) * _TOKENS_PER_K
+
+
+def neural_vocal_enabled(config_values: dict[str, Any] | None = None) -> bool:
+    """Return whether experimental neural vocals are enabled.
+
+    Args:
+        config_values: Configuration mapping; defaults to the effective config.
+
+    Returns:
+        ``True`` unless the setting was explicitly turned off.
+    """
+    values = config_values if config_values is not None else current_config()
+    raw = values.get("neural_vocal", True)
+    if isinstance(raw, bool):
+        return raw
+    return str(raw).strip().lower() not in {"", "0", "false", "off", "no"}
 
 
 def config_dir() -> Path:
