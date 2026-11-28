@@ -1617,3 +1617,76 @@ class TestLocalTime:
         """A timestamp without a timezone is assumed to be UTC."""
         rendered = local_time("2026-01-02T03:04:05")
         assert rendered.endswith(":05")
+
+
+class TestNeuralVocalToggle:
+    """Work-level neural vocal API and page switch."""
+
+    def _vocal_work(self, app: Flask) -> tuple[str, str]:
+        service = get_service(app)
+        work = service.create_work("Vocal", "plain", "C")
+        work.vocal_voices = {"soprano": "en"}
+        service.store.save_work(work)
+        return work.id, work.movements[0].id
+
+    def test_context_includes_setting(self, app: Flask, client: FlaskClient) -> None:
+        """The context endpoint exposes the switch state and support."""
+        work_id, _ = self._vocal_work(app)
+        data = client.get(f"/api/works/{work_id}/context").get_json()
+        assert data["neural_vocal"] is True
+        assert data["neural_supported"] is True
+
+    def test_work_page_shows_switch(self, app: Flask, client: FlaskClient) -> None:
+        """A supported work renders the switch."""
+        work_id, _ = self._vocal_work(app)
+        page = client.get(f"/works/{work_id}").get_data(as_text=True)
+        assert 'id="neural-toggle"' in page
+        assert "Neural vocals" in page
+
+    def test_unsupported_work_hides_switch(
+        self, app: Flask, client: FlaskClient
+    ) -> None:
+        """An instrumental work does not render the switch."""
+        work_id, _ = make_work(app)
+        page = client.get(f"/works/{work_id}").get_data(as_text=True)
+        assert 'id="neural-toggle"' not in page
+
+    def test_toggle_round_trip(self, app: Flask, client: FlaskClient) -> None:
+        """The API persists the setting and invalidates the preview revision."""
+        work_id, _ = self._vocal_work(app)
+        before = get_service(app).get_work(work_id).updated_at
+        response = client.post(
+            f"/api/works/{work_id}/neural-vocal", json={"enabled": False}
+        )
+        data = response.get_json()
+        assert response.status_code == 200
+        assert data["neural_vocal"] is False
+        assert data["updated_at"] != before
+        assert get_service(app).neural_vocal(work_id) is False
+        context = client.get(f"/api/works/{work_id}/context").get_json()
+        assert context["neural_vocal"] is False
+
+    def test_toggle_validation(self, app: Flask, client: FlaskClient) -> None:
+        """Unknown works, unsupported works and bad payloads are rejected."""
+        assert (
+            client.post(
+                "/api/works/nope/neural-vocal", json={"enabled": False}
+            ).status_code
+            == 404
+        )
+        instrumental_id, _ = make_work(app)
+        assert (
+            client.post(
+                f"/api/works/{instrumental_id}/neural-vocal",
+                json={"enabled": False},
+            ).status_code
+            == 400
+        )
+        work_id, _ = self._vocal_work(app)
+        assert (
+            client.post(
+                f"/api/works/{work_id}/neural-vocal", json={"enabled": "no"}
+            ).status_code
+            == 400
+        )
+        assert client.post(f"/api/works/{work_id}/neural-vocal").status_code == 400

@@ -242,6 +242,7 @@ def _register_pages(app: Flask) -> None:
             status_labels=WORK_STATUS_LABELS,
             voice_labels=VOICE_LABELS,
             tool_labels=TOOL_KIND_LABELS,
+            neural_supported=service.neural_vocal_supported(work_id),
             technique_labels={
                 item.id: f"technique.{item.id}" for item in service.techniques.all()
             },
@@ -778,6 +779,38 @@ def _register_api(app: Flask) -> None:
                 "ok": True,
                 "plan": service.latest_plan(work_id) or "",
                 "prompt": work.prompt,
+                "neural_vocal": service.neural_vocal(work_id),
+                "neural_supported": service.neural_vocal_supported(work_id),
+            }
+        )
+
+    @app.post("/api/works/<work_id>/neural-vocal")
+    def set_neural_vocal(work_id: str) -> Any:
+        """Enable or disable neural vocals for a work.
+
+        Args:
+            work_id: Work identifier.
+
+        Returns:
+            The updated setting, or an error response.
+        """
+        service = get_service(app)
+        work = _load_work(service, work_id)
+        if work is None:
+            return _unknown_work()
+        if not service.neural_vocal_supported(work_id):
+            return jsonify({"ok": False, "error": "no neural vocal language"}), 400
+        payload = _json_payload()
+        enabled = payload.get("enabled") if isinstance(payload, dict) else None
+        if not isinstance(enabled, bool):
+            return jsonify({"ok": False, "error": "invalid neural vocal setting"}), 400
+        updated = service.set_neural_vocal(work_id, enabled)
+        return jsonify(
+            {
+                "ok": True,
+                "neural_vocal": updated.neural_vocal,
+                "neural_supported": True,
+                "updated_at": updated.updated_at,
             }
         )
 

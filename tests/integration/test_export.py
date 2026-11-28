@@ -335,3 +335,40 @@ class TestExportService:
         assert audio.ok
         assert audio.path is not None
         assert audio.path.suffix == ".mp3"
+
+
+def test_export_uses_fof_when_neural_disabled(
+    service: CompositionService,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Turning neural vocals off selects the built-in FOF singer.
+
+    Args:
+        service: The composition service.
+        tmp_path: The pytest temporary path fixture.
+        monkeypatch: The pytest monkeypatch fixture.
+    """
+    work = service.create_work("Demo", "plain", "C")
+    service.set_neural_vocal(work.id, False)
+    exporter = ExportService(service, tmp_path / "vendor")
+    recorded: list[object] = []
+
+    def fake_synth(
+        _score: object,
+        out_path: Path,
+        _features: object,
+        _fmt: str = "m4a",
+        **kwargs: object,
+    ) -> Path:
+        recorded.append(kwargs.get("vocal_backend"))
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_bytes(b"audio")
+        return out_path
+
+    monkeypatch.setattr("harmoniatextor.render.exporter.synthesize_audio", fake_synth)
+    result = exporter.export(work.id, work.movements[0].id, tmp_path / "out", "m4a")
+    assert result.ok
+    from harmoniatextor.render.vocal.singer import FOFSinger
+
+    assert isinstance(recorded[0], FOFSinger)

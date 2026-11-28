@@ -308,6 +308,8 @@ class Work:
             orchestration metadata; omitted voices play as one player).
         vocal_voices: Voices that are sung, mapped to their original-text
             language tag.  Presence marks a voice as vocal.
+        neural_vocal: Whether neural singing synthesis is enabled for this
+            work.  When false, vocal parts use the built-in FOF singer.
         created_at: ISO timestamp.
         updated_at: ISO timestamp.
     """
@@ -322,5 +324,6 @@ class Work:
     prompt: str = ""
     part_counts: dict[str, int] = field(default_factory=dict)
     vocal_voices: dict[str, str] = field(default_factory=dict)
+    neural_vocal: bool = True
     created_at: str = ""
     updated_at: str = ""
