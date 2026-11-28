@@ -16,6 +16,8 @@ from music21 import stream
 from harmoniatextor.render.audio import FeatureUnavailableError, synthesize_audio
 from harmoniatextor.render.expression import realize_expressions
 from harmoniatextor.render.features import FeatureDetector, Features
+from harmoniatextor.render.vocal.diffsinger import AutoVocalBackend
+from harmoniatextor.render.vocal.singer import FOFSinger, VocalBackend
 from harmoniatextor.score.io import from_musicxml, to_musicxml
 from harmoniatextor.service.service import CompositionService
 
@@ -103,6 +105,19 @@ class ExportService:
             The detected features.
         """
         return FeatureDetector(self.vendor_root).detect()
+
+    def _vocal_backend(self, work_id: str) -> VocalBackend:
+        """Choose the singing backend for a work.
+
+        Args:
+            work_id: Work identifier.
+
+        Returns:
+            DiffSinger when the work has neural vocals enabled, otherwise FOF.
+        """
+        if self.service.neural_vocal(work_id):
+            return AutoVocalBackend()
+        return FOFSinger()
 
     def _title(self, work_id: str) -> str:
         """Return the filesystem-safe title of a work.
@@ -200,6 +215,7 @@ class ExportService:
                 fmt,
                 player_counts=self.service.part_counts(work_id),
                 vocal_voices=self.service.vocal_voices(work_id),
+                vocal_backend=self._vocal_backend(work_id),
             )
         except FeatureUnavailableError as exc:
             return ExportResult(ok=False, error=str(exc))

@@ -47,6 +47,34 @@ SPDX-License-Identifier: MIT
     }
   }
 
+  function applyNeuralToggle(data) {
+    const row = byId("neural-toggle-row");
+    const input = byId("neural-toggle");
+    if (!row || !input) {
+      return;
+    }
+    const supported = Boolean(data && data.neural_supported);
+    row.classList.toggle("hidden", !supported);
+    input.disabled = !supported;
+    input.checked = supported && Boolean(data.neural_vocal);
+    input.setAttribute("aria-checked", String(input.checked));
+  }
+
+  function saveNeuralToggle(workId, enabled) {
+    return fetch(`/api/works/${workId}/neural-vocal`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled }),
+    }).then((response) =>
+      response.json().then((data) => {
+        if (!response.ok || !data.ok) {
+          throw new Error(data.error || "neural vocal update failed");
+        }
+        return data;
+      })
+    );
+  }
+
   let audioHintWired = false;
 
   function wireAudioHint() {
@@ -819,6 +847,7 @@ SPDX-License-Identifier: MIT
       fetch(`/api/works/${workId}/context`)
         .then((response) => response.json())
         .then((data) => {
+          applyNeuralToggle(data);
           renderPromptContext(data.prompt);
           if (withPlan === false) {
             return;
@@ -962,8 +991,41 @@ SPDX-License-Identifier: MIT
         });
     }
 
-    function loadScore(workId, movementId) {
-      const container = byId("score-view");
+    function refreshResultAudio() {
+      if (!current) {
+        return;
+      }
+      const version = Date.now();
+      setHref(
+        "export-musicxml",
+        exportUrl(current.workId, current.movementId, "musicxml", version)
+      );
+      setHref("export-m4a", exportUrl(current.workId, current.movementId, "m4a", version));
+      setHref("export-mp3", exportUrl(current.workId, current.movementId, "mp3", version));
+      playAudio(current.workId, current.movementId, version);
+    }
+
+    const neuralToggle = byId("neural-toggle");
+    if (neuralToggle) {
+      neuralToggle.addEventListener("change", () => {
+        if (!current) {
+          return;
+        }
+        const enabled = neuralToggle.checked;
+        saveNeuralToggle(current.workId, enabled)
+          .then((data) => {
+            applyNeuralToggle(data);
+            refreshResultAudio();
+          })
+          .catch(() => {
+            neuralToggle.checked = !enabled;
+            neuralToggle.setAttribute("aria-checked", String(neuralToggle.checked));
+            showToast(t("js.save_failed"), "bad");
+          });
+      });
+    }
+
+    function loadScore(workId, movementId) {      const container = byId("score-view");
       if (!container) {
         return;
       }
@@ -1293,6 +1355,20 @@ SPDX-License-Identifier: MIT
     const movementId = workspace.dataset.movement;
     const base = `/api/works/${workId}/movements/${movementId}`;
     const scoreView = byId("score-view");
+
+    const neuralToggle = byId("neural-toggle");
+    if (neuralToggle) {
+      neuralToggle.addEventListener("change", () => {
+        const enabled = neuralToggle.checked;
+        saveNeuralToggle(workId, enabled)
+          .then(() => window.location.reload())
+          .catch(() => {
+            neuralToggle.checked = !enabled;
+            neuralToggle.setAttribute("aria-checked", String(neuralToggle.checked));
+            showToast(t("js.save_failed"), "bad");
+          });
+      });
+    }
 
     function openDrawer(drawer) {
       drawer.classList.add("open");

@@ -136,7 +136,7 @@ M4A/MP3 导出依赖 [FluidSynth](https://www.fluidsynth.org/)、General MIDI �
 
 ## 人声后端（DiffSinger）
 
-中文与英文的人声声部在有 DiffSinger ONNX 模型、且机器 CPU 核心数不少于 `HARMONIA_DIFFSINGER_MIN_CORES`（默认 4）时使用 DiffSinger。这里不是“首次启动标记”，而是**每次启动都检查模型文件是否存在，缺哪个就在后台下载哪个**：三个适合个人电脑的模型放在 `~/.harmonia_textor/diffsinger`（合计约 1.47 GB），中文 OpenCpop 模型来自 [DiffSinger-ONNX-Infer](https://github.com/HighCWu/DiffSinger-ONNX-Infer)，英文 [Tiger](https://github.com/spicytigermeat/tiger_diffsinger) 声库，以及**中英双语男声** [Ameko Kero](https://github.com/theaimeltus/DiffSinger-Ameko-Kero-Legacy-Archive-) 声库。中文声部和平均音高约 E4 以下的英文声部使用 Ameko Kero，较高的英文声部使用 Tiger；设置 `HARMONIA_DIFFSINGER_MALE_MAX_MIDI=127` 可让所有英文声部都用男声。下载完成前、其他语言或推理失败时会自动回退到内置离线 FOF 歌手，保证人声声部不会静音。
+中文与英文的人声声部在有 DiffSinger ONNX 模型、且机器 CPU 核心数不少于 `HARMONIA_DIFFSINGER_MIN_CORES`（默认 4）时使用 DiffSinger。这里不是“首次启动标记”，而是**每次启动都检查模型文件是否存在，缺哪个就在后台下载哪个**：三个适合个人电脑的模型放在 `~/.harmonia_textor/diffsinger`（合计约 1.47 GB），中文 OpenCpop 模型来自 [DiffSinger-ONNX-Infer](https://github.com/HighCWu/DiffSinger-ONNX-Infer)，英文 [Tiger](https://github.com/spicytigermeat/tiger_diffsinger) 声库，以及**中英双语男声** [Ameko Kero](https://github.com/theaimeltus/DiffSinger-Ameko-Kero-Legacy-Archive-) 声库。中文声部和平均音高约 E4 以下的英文声部使用 Ameko Kero，较高的英文声部使用 Tiger；设置 `HARMONIA_DIFFSINGER_MALE_MAX_MIDI=127` 可让所有英文声部都用男声。生成页和工作区页有一个**神经人声**开关，可按作品关闭 DiffSinger 并改用内置 FOF 歌手。下载完成前、其他语言或推理失败时会自动回退到内置离线 FOF 歌手，保证人声声部不会静音。
 
 - `HARMONIA_DIFFSINGER=off` 完全关闭 DiffSinger，默认 `auto`。
 - `HARMONIA_DIFFSINGER_DIR` 覆盖模型目录；`HARMONIA_DIFFSINGER_MIN_CORES` 调整 CPU 门槛。

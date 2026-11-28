@@ -763,6 +763,68 @@ audio {
   flex: 0 0 8rem;
 }
 
+.switch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin: 0.9rem 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.switch-row input {
+  appearance: none;
+  width: 2.5rem;
+  height: 1.35rem;
+  margin: 0.15rem 0 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 106, 59, 0.35);
+  background: rgba(38, 34, 28, 0.14);
+  position: relative;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: background 160ms var(--ease), border-color 160ms var(--ease);
+}
+
+.switch-row input::after {
+  content: "";
+  position: absolute;
+  top: 0.13rem;
+  left: 0.15rem;
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 50%;
+  background: #fffdf8;
+  box-shadow: 0 1px 4px rgba(80, 60, 20, 0.25);
+  transition: transform 160ms var(--ease);
+}
+
+.switch-row input:checked {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.switch-row input:checked::after {
+  transform: translateX(1.1rem);
+}
+
+.switch-row input:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+.switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.switch-copy strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .composer-row {
   display: flex;
   gap: 1rem;
